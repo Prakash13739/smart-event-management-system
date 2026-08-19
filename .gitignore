@@ -1,0 +1,18 @@
+# Build output
+**/target/
+*.class
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# IDE and OS files
+.idea/
+*.iml
+.vscode/settings.json
+.DS_Store
+Thumbs.db
+
+# Generated archive
+SmartEventHub.zip

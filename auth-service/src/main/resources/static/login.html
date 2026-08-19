@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Authentication - Smart EventHub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .auth-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 120px);
+            padding: 2rem 1rem;
+            z-index: 10;
+            position: relative;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 480px;
+            padding: 3rem 2.5rem;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        .auth-logo i {
+            font-size: 2.5rem;
+            color: var(--accent-indigo);
+            margin-bottom: 0.5rem;
+            animation: bounceIcon 3s infinite alternate ease-in-out;
+        }
+        .auth-logo h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .auth-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 0.25rem;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 0.75rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.95rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .auth-tab.active {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+        }
+        .auth-form {
+            display: none;
+            position: relative;
+            z-index: 1;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+        .auth-form.active {
+            display: flex;
+            animation: slideInTab 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .input-group-custom {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .input-group-custom label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .input-wrapper {
+            position: relative;
+        }
+        .input-wrapper i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+            transition: var(--transition-smooth);
+        }
+        .input-wrapper input, .input-wrapper select {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.8rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+        .input-wrapper select {
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        .input-wrapper input:focus, .input-wrapper select:focus {
+            border-color: var(--accent-indigo);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+            background: rgba(15, 23, 42, 0.8);
+        }
+        .input-wrapper input:focus + i, .input-wrapper select:focus + i {
+            color: var(--accent-indigo);
+        }
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .remember-me input {
+            accent-color: var(--accent-indigo);
+        }
+        .forgot-pass-link {
+            color: var(--accent-indigo);
+            text-decoration: none;
+            transition: var(--transition-smooth);
+        }
+        .forgot-pass-link:hover {
+            color: var(--accent-pink);
+            text-shadow: 0 0 8px rgba(236, 72, 153, 0.3);
+        }
+        .btn-auth {
+            margin-top: 0.5rem;
+            padding: 0.9rem;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.2);
+        }
+        .btn-auth:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(99, 102, 241, 0.35);
+        }
+        .btn-auth:active {
+            transform: translateY(0);
+        }
+        .auth-footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 1;
+        }
+        .auth-footer a {
+            color: var(--accent-indigo);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Demo credentials section */
+        .demo-credentials-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 12px;
+            background: rgba(139, 92, 246, 0.05);
+            border: 1px dashed rgba(139, 92, 246, 0.2);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .demo-title {
+            font-weight: 600;
+            color: var(--accent-purple);
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .demo-account {
+            cursor: pointer;
+            padding: 0.2rem 0.4rem;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 4px;
+            display: inline-block;
+            margin: 0.2rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition-smooth);
+        }
+        .demo-account:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--text-primary);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        @keyframes slideInTab {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounceIcon {
+            from { transform: translateY(0); }
+            to { transform: translateY(-8px); }
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <!-- Interactive Cursor Glow Follower -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- Background Blur Blobs -->
+    <div class="glowing-blob blob-1"></div>
+    <div class="glowing-blob blob-2"></div>
+    <div class="glowing-blob blob-3"></div>
+
+    <!-- Header / Navbar -->
+    <header class="navbar-wrapper">
+        <nav class="navbar container">
+            <div class="logo">
+                <i class="fa-solid fa-bolt logo-icon"></i>
+                <span>Smart <span class="gradient-text">EventHub</span></span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="index.html#events" class="nav-link"><i class="fa-solid fa-calendar-days"></i> Events</a>
+                <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="auth-container">
+        <div class="auth-card glass">
+            <div class="auth-logo">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <h2>Gatekeeper <span class="gradient-text">Portal</span></h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem;">Access the premium event hub gateway</p>
+            </div>
+
+            <!-- Tab Selection -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLoginBtn">Sign In</button>
+                <button class="auth-tab" id="tabRegisterBtn">Sign Up</button>
+            </div>
+
+            <!-- SIGN IN FORM -->
+            <form id="loginForm" class="auth-form active">
+                <div class="input-group-custom">
+                    <label for="loginEmail">Email Address</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="loginEmail" placeholder="name@domain.com" required>
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                </div>
+
+                <div class="input-group-custom">
+                    <label for="loginPassword">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" id="rememberMe"> Remember me
+                    </label>
+                    <a href="#" class="forgot-pass-link" id="forgotPasswordLink">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-gradient btn-auth" id="loginSubmitBtn">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Account
+                </button>
+
+                <div class="demo-credentials-box">
+                    <div class="demo-title"><i class="fa-solid fa-circle-info"></i> Demo accounts (Click to autofill):</div>
+                    <div>
+                        <strong>User Account:</strong> 
+                        <span class="demo-account" data-email="prakash@gmail.com" data-pass="password">prakash@gmail.com (pwd: password)</span>
+                    </div>
+                    <div>
+                        <strong>Admin Account:</strong> 
+                        <span class="demo-account" data-email="admin@smarteventhub.com" data-pass="adminpassword">admin@smarteventhub.com (pwd: adminpassword)</span>
+                    </div>
+                </div>
+            </form>
+
+            <!-- SIGN UP FORM -->
+            <form id="registerForm" class="auth-form">
+                <div class="form-row-2">
+                    <div class="input-group-custom">
+                        <label for="regFirstName">First Name</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="regFirstName" placeholder="Prakash" required>
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                    </div>
+                    <div class="input-group-custom">
+                        <label for="regLastName">Last Name</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="regLastName" placeholder="Kumar" required>
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group-custom">
+                    <label for="regEmail">Email Address</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="regEmail" placeholder="name@domain.com" required>
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                </div>
+
+                <div class="input-group-custom">
+                    <label for="regPhone">Phone Number</label>
+                    <div class="input-wrapper">
+                        <input type="tel" id="regPhone" placeholder="9999999999" required>
+                        <i class="fa-solid fa-phone"></i>
+                    </div>
+                </div>
+
+                <div class="input-group-custom">
+                    <label for="regPassword">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="regPassword" placeholder="Minimum 6 characters" required minlength="6">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                </div>
+
+                <div class="input-group-custom">
+                    <label for="regRole">Select Account Tier</label>
+                    <div class="input-wrapper">
+                        <select id="regRole" required>
+                            <option value="ROLE_USER">Standard Attendee</option>
+                            <option value="ROLE_ADMIN">Platform Administrator</option>
+                        </select>
+                        <i class="fa-solid fa-user-gear"></i>
+                        <i class="fa-solid fa-chevron-down" style="left: auto; right: 1rem; pointer-events: none;"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-gradient btn-auth" id="registerSubmitBtn">
+                    <i class="fa-solid fa-user-plus"></i> Create Premium Account
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span id="footerText">Protected by AES-256 Bit Encryption.</span>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Smart EventHub. Built with Vanilla CSS & HTML.</p>
+    </footer>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/smarteventhub?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: your-email@gmail.com
+    password: your-app-password
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# Security / JWT configurations
+jwt:
+  secret: 9a4f2c8d3b7a1e5f8c6d4e2b0a3f5c7d9a4f2c8d3b7a1e5f8c6d4e2b0a3f5c7d
+  expiration: 86400000 # 24 hours
+
+# Razorpay credentials (dummy keys for checkout simulation, replace in production)
+razorpay:
+  key: rzp_test_dummykey123
+  secret: dummysecret456
+
+# Enable Eureka Client and register with registry
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

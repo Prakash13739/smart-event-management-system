@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart EventHub - Discover & Book Premium Events</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="dark-theme">
+    <!-- Interactive Cursor Glow Follower -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- Background Blur Blobs -->
+    <div class="glowing-blob blob-1"></div>
+    <div class="glowing-blob blob-2"></div>
+    <div class="glowing-blob blob-3"></div>
+
+    <!-- Header / Navbar -->
+    <header class="navbar-wrapper">
+        <nav class="navbar container">
+            <div class="logo">
+                <i class="fa-solid fa-bolt logo-icon"></i>
+                <span>Smart <span class="gradient-text">EventHub</span></span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link active"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="#events" class="nav-link"><i class="fa-solid fa-calendar-days"></i> Events</a>
+                <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a href="login.html" class="btn btn-primary"><i class="fa-solid fa-user"></i> Login / Register</a>
+            </div>
+            <button class="mobile-toggle" id="menuToggle">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <span class="badge-premium"><i class="fa-solid fa-sparkles"></i> The Future of Ticketing</span>
+                <h1>Experience Premium <br><span class="gradient-text">Events & Entertainment</span></h1>
+                <p class="hero-subtitle">Discover, book, and access state-of-the-art events seamlessly with secure authentication and instant notification dispatch.</p>
+                
+                <!-- Glassmorphic Search Bar -->
+                <div class="search-container glass">
+                    <div class="search-input-group">
+                        <i class="fa-solid fa-magnifying-glass field-icon"></i>
+                        <input type="text" id="searchInput" placeholder="Search events, tech talks, concerts...">
+                    </div>
+                    <div class="search-input-group border-left">
+                        <i class="fa-solid fa-location-dot field-icon"></i>
+                        <select id="locationSelect">
+                            <option value="All">All Locations</option>
+                            <option value="Silicon Valley">Silicon Valley</option>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="New York">New York</option>
+                            <option value="London">London</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-gradient" id="searchBtn">Search</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories Filters -->
+        <section class="filters-section" id="events">
+            <div class="section-header">
+                <h2>Explore <span class="gradient-text">Categories</span></h2>
+                <p>Filter by genre or interest area</p>
+            </div>
+            <div class="category-pills">
+                <button class="cat-pill active" data-category="All"><i class="fa-solid fa-globe"></i> All Events</button>
+                <button class="cat-pill" data-category="Tech"><i class="fa-solid fa-microchip"></i> Tech Talks</button>
+                <button class="cat-pill" data-category="Music"><i class="fa-solid fa-music"></i> Music Concerts</button>
+                <button class="cat-pill" data-category="Sports"><i class="fa-solid fa-volleyball"></i> Sports</button>
+                <button class="cat-pill" data-category="Arts"><i class="fa-solid fa-palette"></i> Arts & Theater</button>
+            </div>
+        </section>
+
+        <!-- Events Grid -->
+        <section class="events-section">
+            <div id="events-list" class="events-grid">
+                <!-- Javascript will render cards here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Glassmorphic Booking Modal -->
+    <div id="bookingModal" class="modal-overlay hidden">
+        <div class="modal-container glass">
+            <div class="modal-header">
+                <h3>Book Tickets</h3>
+                <button class="close-btn" id="closeModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-event-details">
+                    <h4 id="modalEventTitle">Event Title</h4>
+                    <p id="modalEventMeta"><i class="fa-solid fa-calendar"></i> Date | <i class="fa-solid fa-location-dot"></i> Venue</p>
+                </div>
+                
+                <!-- Interactive Seat Tier Selector -->
+                <div class="form-group">
+                    <label>Select Ticket Tier</label>
+                    <div class="seat-tiers">
+                        <div class="tier-card active" data-tier="STANDARD" data-price="999">
+                            <div class="tier-radio"><i class="fa-solid fa-circle-check"></i></div>
+                            <span class="tier-name">Standard</span>
+                            <span class="tier-price">₹999</span>
+                        </div>
+                        <div class="tier-card" data-tier="PREMIUM" data-price="1999">
+                            <div class="tier-radio"><i class="fa-solid fa-circle"></i></div>
+                            <span class="tier-name">Premium</span>
+                            <span class="tier-price">₹1,999</span>
+                        </div>
+                        <div class="tier-card" data-tier="VIP" data-price="3999">
+                            <div class="tier-radio"><i class="fa-solid fa-circle"></i></div>
+                            <span class="tier-name">VIP Access</span>
+                            <span class="tier-price">₹3,999</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Seat Selector Map -->
+                <div class="form-group">
+                    <label>Choose Seats</label>
+                    <div class="seat-map-legend">
+                        <span><span class="legend-dot available"></span> Avail</span>
+                        <span><span class="legend-dot selected"></span> Selected</span>
+                        <span><span class="legend-dot booked"></span> Booked</span>
+                    </div>
+                    <div class="seat-grid-container glass-dark">
+                        <div class="stage-screen">STAGE / SCREEN</div>
+                        <div class="seat-grid" id="seatGrid">
+                            <!-- Seats populated dynamically by js -->
+                        </div>
+                    </div>
+                    <div class="selected-seats-info" id="selectedSeatsInfo">
+                        No seats selected.
+                    </div>
+                </div>
+
+                <div class="price-breakdown glass-dark">
+                    <div class="price-row">
+                        <span>Ticket Cost</span>
+                        <span id="subtotalPrice">₹0</span>
+                    </div>
+                    <div class="price-row">
+                        <span>GST & Service Tax (18%)</span>
+                        <span id="taxPrice">₹0</span>
+                    </div>
+                    <hr>
+                    <div class="price-row total">
+                        <span>Total Payable</span>
+                        <span id="totalPrice">₹0</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-gradient btn-full" id="confirmBookingBtn" disabled>
+                    <i class="fa-solid fa-credit-card"></i> Proceed to Pay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Razorpay Checkout Simulator Modal -->
+    <div id="razorpayModal" class="modal-overlay hidden">
+        <div class="razorpay-container glass">
+            <div class="rzp-header">
+                <div class="rzp-merchant">
+                    <i class="fa-solid fa-bolt rzp-logo"></i>
+                    <div>
+                        <h5>Smart EventHub</h5>
+                        <p>Event Ticket Booking</p>
+                    </div>
+                </div>
+                <div class="rzp-amount">
+                    <span class="rzp-label">Amount to Pay</span>
+                    <h4 id="rzpTotalAmount">₹0</h4>
+                </div>
+            </div>
+            <div class="rzp-body">
+                <div class="rzp-payment-methods">
+                    <div class="rzp-method active" data-method="upi">
+                        <i class="fa-solid fa-mobile-screen rzp-method-icon"></i>
+                        <div>
+                            <h6>UPI (Google Pay, PhonePe, BHIM)</h6>
+                            <p>Pay instantly using your UPI ID</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right rzp-arrow"></i>
+                    </div>
+                    <div class="rzp-upi-input" id="rzpUpiInput">
+                        <input type="text" id="upiId" placeholder="username@okhdfcbank" value="prakash@paytm">
+                    </div>
+                    <div class="rzp-method" data-method="card">
+                        <i class="fa-solid fa-credit-card rzp-method-icon"></i>
+                        <div>
+                            <h6>Card (Visa, MasterCard, RuPay)</h6>
+                            <p>Pay using Debit or Credit card</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right rzp-arrow"></i>
+                    </div>
+                    <div class="rzp-method" data-method="netbanking">
+                        <i class="fa-solid fa-building-columns rzp-method-icon"></i>
+                        <div>
+                            <h6>Netbanking</h6>
+                            <p>All major Indian banks available</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right rzp-arrow"></i>
+                    </div>
+                </div>
+                
+                <button class="btn rzp-pay-btn" id="rzpPayNowBtn">
+                    Pay Now <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+            <div class="rzp-footer">
+                <i class="fa-solid fa-shield-halved"></i> Secured by Razorpay
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Smart EventHub. Built with Vanilla CSS & HTML.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

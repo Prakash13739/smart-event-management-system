@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart EventHub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+<body class="dark-theme dashboard-body">
+    <!-- Interactive Cursor Glow Follower -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- Background Blur Blobs -->
+    <div class="glowing-blob blob-1"></div>
+    <div class="glowing-blob blob-2"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar glass">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-bolt logo-icon"></i>
+            <h2>EventHub</h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#" class="menu-link active" data-tab="overview"><i class="fa-solid fa-square-poll-vertical"></i> Overview</a></li>
+            <li><a href="#" class="menu-link" data-tab="bookings"><i class="fa-solid fa-ticket"></i> My Bookings</a></li>
+            <li><a href="#" class="menu-link" data-tab="analytics"><i class="fa-solid fa-chart-line"></i> Analytics</a></li>
+            <li><a href="#" class="menu-link" data-tab="alerts"><i class="fa-solid fa-triangle-exclamation"></i> Fraud & Alerts</a></li>
+            <li><a href="#" class="menu-link" data-tab="addevent"><i class="fa-solid fa-calendar-plus"></i> Add Event</a></li>
+            <li><a href="#" class="menu-link" data-tab="scanner"><i class="fa-solid fa-expand"></i> Gate Scan</a></li>
+            <li class="menu-divider"></li>
+            <li><a href="index.html" class="menu-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="dashboard-content">
+        <!-- Top Header -->
+        <header class="dashboard-header glass">
+            <div class="header-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="Search metrics, reports...">
+            </div>
+            <div class="header-actions">
+                <div class="notification-bell-wrapper" id="notif-icon">
+                    <i class="fa-regular fa-bell"></i>
+                    <span id="notif-badge" class="badge">2</span>
+                </div>
+                <div class="user-profile">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed=prakash" alt="User Avatar" class="avatar">
+                    <span id="userName">Prakash Kumar</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Dashboard Sections -->
+        <div class="dashboard-sections container-fluid">
+            
+            <!-- SECTION 1: OVERVIEW -->
+            <section id="tab-overview" class="tab-pane active">
+                <div class="section-title-wrapper">
+                    <h3>Dashboard <span class="gradient-text">Overview</span></h3>
+                    <p>Real-time analytics and event metrics</p>
+                </div>
+
+                <!-- Stats Cards Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <div class="stat-icon purple"><i class="fa-solid fa-wallet"></i></div>
+                        <div class="stat-data">
+                            <h3>Total Spending</h3>
+                            <p class="stat-value" id="totalSpend">₹0</p>
+                            <span class="stat-growth up" id="spendGrowth"><i class="fa-solid fa-arrow-up"></i> Live updates</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon cyan"><i class="fa-solid fa-ticket"></i></div>
+                        <div class="stat-data">
+                            <h3>Tickets Booked</h3>
+                            <p class="stat-value" id="totalTickets">0</p>
+                            <span class="stat-growth up" id="ticketsGrowth"><i class="fa-solid fa-arrow-up"></i> Premium Seats</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon pink"><i class="fa-solid fa-calendar-check"></i></div>
+                        <div class="stat-data">
+                            <h3>Events Attended</h3>
+                            <p class="stat-value" id="totalEvents">0</p>
+                            <span class="stat-growth neutral"><i class="fa-solid fa-minus"></i> Verified</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Overview Charts Section -->
+                <div class="charts-row">
+                    <div class="chart-card glass col-8">
+                        <div class="chart-header">
+                            <h4>Monthly Ticket Expenditures</h4>
+                            <span class="chart-subtitle">Cost analysis in Indian Rupees (₹)</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card glass col-4">
+                        <div class="chart-header">
+                            <h4>Events by Genre</h4>
+                            <span class="chart-subtitle">Your preferences</span>
+                        </div>
+                        <div class="chart-container-pie">
+                            <canvas id="genreChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: BOOKINGS -->
+            <section id="tab-bookings" class="tab-pane">
+                <div class="section-title-wrapper">
+                    <h3>My <span class="gradient-text">Bookings</span></h3>
+                    <p>Manage and access your purchased tickets</p>
+                </div>
+                <div class="bookings-list-wrapper glass" id="bookingsList">
+                    <!-- Javascript will render user bookings here -->
+                </div>
+            </section>
+
+            <!-- SECTION 3: ANALYTICS -->
+            <section id="tab-analytics" class="tab-pane">
+                <div class="section-title-wrapper">
+                    <h3>Detailed <span class="gradient-text">Analytics</span></h3>
+                    <p>Event occupancy & booking trends</p>
+                </div>
+                <div class="charts-row">
+                    <div class="chart-card glass col-12">
+                        <div class="chart-header">
+                            <h4>Platform Booking Occupancy Trends</h4>
+                            <span class="chart-subtitle">Analysis across premium venues</span>
+                        </div>
+                        <div class="chart-container-large">
+                            <canvas id="occupancyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: ALERTS (FRAUD DETECTION) -->
+            <section id="tab-alerts" class="tab-pane">
+                <div class="section-title-wrapper">
+                    <h3>Fraud & Security <span class="gradient-text">Alerts</span></h3>
+                    <p>AI-driven transaction analysis & threat mitigation logs</p>
+                </div>
+                <div class="alerts-wrapper glass">
+                    <div class="alerts-header">
+                        <h4>Real-Time Risk Analysis Log</h4>
+                        <span class="badge badge-risk high"><i class="fa-solid fa-shield-halved"></i> Active Defense Shield</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Alert ID</th>
+                                    <th>Source IP</th>
+                                    <th>Threat Level</th>
+                                    <th>Activity Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alertsLogTable">
+                                <!-- Dynamic alerts loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Glassmorphic Notification Modal -->
+    <div id="notif-modal" class="modal-overlay hidden">
+        <div class="modal-container glass notif-modal-container">
+            <div class="modal-header">
+                <h3>Notifications Center</h3>
+                <button class="close-btn" id="close-notif"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <ul class="notification-list" id="notif-list">
+                    <!-- Javascript notifications list -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Glassmorphic Ticket Pass Modal -->
+    <div id="ticket-modal" class="modal-overlay hidden">
+        <div class="modal-container ticket-modal-container">
+            <div class="event-ticket-pass">
+                <div class="ticket-top">
+                    <span class="ticket-tier-badge" id="ticketPassTier">STANDARD</span>
+                    <h3 id="ticketPassTitle">Event Title</h3>
+                    
+                    <div class="ticket-details-grid">
+                        <div class="ticket-detail-item">
+                            <label>Date & Time</label>
+                            <span id="ticketPassDate">Date</span>
+                        </div>
+                        <div class="ticket-detail-item">
+                            <label>Venue</label>
+                            <span id="ticketPassVenue">Venue</span>
+                        </div>
+                        <div class="ticket-detail-item">
+                            <label>Seats</label>
+                            <span id="ticketPassSeats">Seats</span>
+                        </div>
+                        <div class="ticket-detail-item">
+                            <label>Ticket ID</label>
+                            <span id="ticketPassId">#Id</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ticket-divider"></div>
+                
+                <div class="ticket-bottom">
+                    <div class="ticket-qr-container">
+                        <img id="ticketPassQr" src="" alt="Ticket QR Code">
+                    </div>
+                    <div class="ticket-barcode-container">
+                        <div class="ticket-barcode-stripes"></div>
+                        <span style="font-family: monospace; font-size: 0.75rem; letter-spacing: 4px; margin-top: 0.25rem;" id="ticketPassBarcodeText">SEH-12345-982</span>
+                    </div>
+                    <p><i class="fa-solid fa-shield-halved" style="color: #10B981;"></i> Present this QR code at check-in</p>
+                    <button class="btn btn-primary btn-sm" id="close-ticket" style="margin-top: 0.5rem; width: 100%;">Close Ticket</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+            <!-- SECTION 5: ADD NEW EVENT (ORGANIZER/ADMIN) -->
+            <section id="tab-addevent" class="tab-pane">
+                <div class="section-title-wrapper">
+                    <h3>Add New <span class="gradient-text">Event</span></h3>
+                    <p>Create and publish a premium event to the platform</p>
+                </div>
+                <div class="glass" style="padding: 2rem; border-radius: 20px; max-width: 650px;">
+                    <form id="addEventForm">
+                        <div class="form-group">
+                            <label>Event Title</label>
+                            <input type="text" id="eventTitleInput" class="glass-dark-input" placeholder="e.g. Symphony Concert" required>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select id="eventCategoryInput" class="glass-dark-input" style="background: var(--bg-dark);" required>
+                                    <option value="Tech">Tech Talks</option>
+                                    <option value="Music">Music Concerts</option>
+                                    <option value="Sports">Sports</option>
+                                    <option value="Arts">Arts & Theater</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Base Ticket Price (₹)</label>
+                                <input type="number" id="eventPriceInput" class="glass-dark-input" placeholder="e.g. 999" required>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="eventDateInput" class="glass-dark-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Total Available Seats</label>
+                                <input type="number" id="eventSeatsInput" class="glass-dark-input" placeholder="e.g. 150" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Venue Description</label>
+                            <input type="text" id="eventVenueInput" class="glass-dark-input" placeholder="e.g. Royal Opera House" required>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label>City</label>
+                                <select id="eventCityInput" class="glass-dark-input" style="background: var(--bg-dark);" required>
+                                    <option value="Silicon Valley">Silicon Valley</option>
+                                    <option value="New York">New York</option>
+                                    <option value="London">London</option>
+                                    <option value="Mumbai">Mumbai</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Banner Poster Image URL</label>
+                                <input type="text" id="eventPosterInput" class="glass-dark-input" placeholder="e.g. https://images.unsplash.com/..." required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="eventDescInput" class="glass-dark-input" style="min-height: 100px;" placeholder="Details about this VIP event..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-gradient btn-full"><i class="fa-solid fa-plus"></i> Create & Publish Event</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SECTION 6: GATE CHECK-IN (ONE-TIME QR VERIFIER) -->
+            <section id="tab-scanner" class="tab-pane">
+                <div class="section-title-wrapper">
+                    <h3>Gate <span class="gradient-text">Check-in</span> Portal</h3>
+                    <p>Verify one-time QR passes and check in attendees at the venue gate</p>
+                </div>
+                <div class="glass" style="padding: 2rem; border-radius: 20px; max-width: 550px; text-align: center; margin: 0 auto;">
+                    <div class="scanner-mock-window glass-dark" style="padding: 2rem; border-radius: 16px; margin-bottom: 2rem; border: 2px dashed rgba(255, 255, 255, 0.1); position: relative; min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;">
+                        <div id="scannerIcon"><i class="fa-solid fa-qrcode" style="font-size: 5rem; color: var(--accent-indigo); animation: pulseGlow 1.5s infinite alternate;"></i></div>
+                        
+                        <!-- Visual scanner laser line -->
+                        <div style="position: absolute; top: 20%; left: 5%; width: 90%; height: 3px; background: #EF4444; box-shadow: 0 0 12px #EF4444; animation: laserAnim 2s ease-in-out infinite; pointer-events: none;"></div>
+                        
+                        <div id="scanResult" style="margin-top: 1.5rem; display: none;">
+                            <div id="scanResultIcon" style="font-size: 3rem; margin-bottom: 0.5rem;"></div>
+                            <h4 id="scanResultTitle" style="font-weight: 700; margin-bottom: 0.25rem;">Result</h4>
+                            <p id="scanResultText" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.4;"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Enter Ticket Code or Booking ID</label>
+                        <div style="display: flex; gap: 0.75rem;">
+                            <input type="text" id="scanInput" class="glass-dark-input" style="flex: 1;" placeholder="e.g. 4892 or TKT-4892-283">
+                            <button class="btn btn-gradient" id="scanSubmitBtn">Verify Code</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
